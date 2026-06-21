@@ -1,0 +1,44 @@
+# --- 依赖 ---
+node_modules/
+
+# --- 构建输出 ---
+dist/
+out/
+release/
+
+# --- IDE ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- 缓存 ---
+.eslintcache
+*.tsbuildinfo
+
+# --- 环境变量 ---
+.env
+.env.local
+.env.*.local
+
+# --- 日志 ---
+*.log*
+logs/
+
+# --- npm / yarn ---
+.npmrc.backup
+yarn-error.log
+lerna-debug.log*
+
+# --- Electron ---
+*.dmg
+*.exe
+*.AppImage
