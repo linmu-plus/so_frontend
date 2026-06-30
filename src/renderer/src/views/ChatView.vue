@@ -340,20 +340,35 @@ function getBranchInfo(turnId: number): { turnId: number; branchIndex: number; i
   const siblings = sessionStore.getChildBranches(currentTurn.turn.parentTurnId)
   if (siblings.length <= 1) return []
 
+  // 构建 turnId → TurnDetail 映射，用于递归查找最深叶子
+  const turnMap = new Map(sessionStore.turnDetails.map((td) => [td.turn.id, td]))
+
+  /**
+   * 递归查找以 turnId 为根的子树中最深的 turn ID。
+   * 如果没有子节点，返回自身。
+   */
+  function findDeepestLeaf(turnId: number): number {
+    const children = sessionStore.getChildBranches(turnId)
+    if (children.length === 0) return turnId
+    // 选择第一个子树递归（该分支下的所有子 turn 都属于该分支路径）
+    return findDeepestLeaf(children[0].turn.id)
+  }
+
   // 确定当前激活的分支路径（使用前端本地的 activeLeafTurnId）
   const activeLeafId = sessionStore.activeLeafTurnId
   const activePath = new Set<number>()
   let curId: number | null = activeLeafId
-  const turnMap = new Map(sessionStore.turnDetails.map((td) => [td.turn.id, td.turn]))
   while (curId !== null) {
     activePath.add(curId)
     const turn = turnMap.get(curId)
-    curId = turn?.parentTurnId ?? null
+    curId = turn?.turn.parentTurnId ?? null
   }
 
   return siblings.map((sib) => ({
-    turnId: sib.turn.id,
+    // 返回该分支最深的 turn ID，确保切换后能看到该分支完整历史
+    turnId: findDeepestLeaf(sib.turn.id),
     branchIndex: sib.turn.branchIndex,
+    // 判断该分支是否在当前激活路径上（检查 sibling 自身是否在路径上）
     isActive: activePath.has(sib.turn.id),
   }))
 }
